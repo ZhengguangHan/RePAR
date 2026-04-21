@@ -1,0 +1,47 @@
+---
+description: Security Rules
+globs: 
+---
+# Security Rules
+
+## Authentication
+- Implement JWT authentication for APIs
+- Use secure token storage
+- Implement proper password hashing
+- Use refresh token rotation
+- Implement MFA where appropriate
+
+## Authorization
+- Implement role-based access control
+- Use policy-based authorization
+- Implement proper resource-based authorization
+- Use claim-based authorization
+- Implement proper authorization filters
+
+## Data Protection
+- Use HTTPS for all communications
+- Implement proper data encryption
+- Use secure configuration storage
+- Implement proper key management
+- Use secure cookie policies
+
+## API Security
+- Implement rate limiting
+- Use proper CORS policies
+- Implement anti-forgery measures
+- Use proper input validation
+- Implement proper output encoding
+
+## Security Headers
+- Implement proper CSP headers
+- Use HSTS headers
+- Implement X-Frame-Options
+- Use X-Content-Type-Options
+- Implement proper XSS protection
+
+## Best Practices
+- Regular security audits
+- Keep dependencies updated
+- Implement proper logging of security events
+- Use security scanning tools
+- Follow OWASP guidelines 

@@ -1,0 +1,33 @@
+---
+description: API Design Rules
+globs: 
+---
+# API Design Rules
+
+## RESTful Design
+- Use proper HTTP methods (GET, POST, PUT, DELETE, PATCH)
+- Return appropriate HTTP status codes (200, 201, 400, 401, 403, 404, 500)
+- Use plural nouns for resource endpoints (e.g., /api/users, /api/orders)
+- Implement proper resource nesting (e.g., /api/users/{id}/orders)
+- Use query parameters for filtering, sorting, and pagination
+
+## API Architecture
+- Implement API versioning (e.g., /api/v1/users)
+- Use attribute routing in controllers with meaningful route templates
+- Implement action filters for cross-cutting concerns
+- Follow SOLID principles in controller design
+- Use ControllerBase for API controllers
+
+## Request/Response
+- Use strongly-typed request/response models
+- Implement consistent response envelope
+- Use proper model validation attributes
+- Include correlation IDs for request tracking
+- Implement proper content negotiation
+
+## Best Practices
+- Use asynchronous controller actions
+- Implement proper model binding
+- Use route constraints where appropriate
+- Implement proper response caching headers
+- Use proper HTTP header conventions 

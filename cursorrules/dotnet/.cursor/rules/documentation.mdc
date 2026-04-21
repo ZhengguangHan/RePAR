@@ -1,0 +1,47 @@
+---
+description: Documentation Rules
+globs: 
+---
+# Documentation Rules
+
+## API Documentation
+- Use Swagger/OpenAPI for API documentation
+- Provide detailed endpoint descriptions
+- Document request/response models
+- Include authentication requirements
+- Document error responses
+
+## Code Documentation
+- Use XML comments for public APIs
+- Document exceptions thrown
+- Include code examples where appropriate
+- Document complex algorithms
+- Keep comments up-to-date
+
+## XML Documentation
+- Document all public types and members
+- Use proper XML tags (<summary>, <param>, etc.)
+- Include return value descriptions
+- Document threading considerations
+- Include usage examples
+
+## Project Documentation
+- Maintain README.md files
+- Document setup instructions
+- Include deployment guidelines
+- Document configuration options
+- Keep architecture documentation updated
+
+## Version Control
+- Use meaningful commit messages
+- Document breaking changes
+- Maintain CHANGELOG.md
+- Document feature flags
+- Include migration guides
+
+## Best Practices
+- Keep documentation close to code
+- Regular documentation reviews
+- Use consistent documentation style
+- Include troubleshooting guides
+- Document known limitations 

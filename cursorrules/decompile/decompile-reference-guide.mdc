@@ -1,0 +1,95 @@
+---
+description: 
+globs: 
+alwaysApply: true
+---
+---
+description:
+globs:
+alwaysApply: true
+---
+# Decompile Reference Guide
+
+This guide explainsile and analyze DLLs in both Windows and Mac environments.
+
+## Prerequisites
+
+- .NET SDK installed
+- ilspycmd tool (will be automatically installed if missing)
+
+## Usage
+
+### Windows Environment
+```bash
+decompile.bat MyDll.dll                    # Just decompiles the DLL
+decompile.bat MyDll.dll MySearchTerm       # Decompiles and searches for a term
+decompile.bat MyDll.dll MySearchTerm Path  # Decompiles from a custom path and searches
+```
+
+### Mac/Linux Environment
+```bash
+./decompile.sh MyDll.dll                    # Just decompiles the DLL
+./decompile.sh MyDll.dll MySearchTerm       # Decompiles and searches for a term
+./decompile.sh MyDll.dll MySearchTerm Path  # Decompiles from a custom path and searches
+```
+
+## Analysis Process
+
+1. When analyzing code that references external DLLs/libraries:
+   - Windows: Use `decompile.bat`
+   - Mac/Linux: Use `decompile.sh`
+
+2. The DLL name can be derived from the namespace of the class.
+   Example:
+   ```csharp
+   namespace Acme.SDK.Logs.Standard.Models
+   // Use: Acme.SDK.Logs.Standard.dll
+   ```
+
+3. Decompiled content will be available in the `./DecompiledOutput/<DllName>` directory
+
+4. Always analyze one DLL completely before proceeding to the next one
+
+## Error Handling
+
+If the specific DLL cannot be located, you will receive the message:
+```
+ERROR: DLL not found: <DllPath>
+Please make sure the DLL exists and the path is correct.
+```
+
+## Common DLL Locations
+
+- Project output: `<ProjectName>/bin/Debug/net<version>/`
+- NuGet packages: `~/.nuget/packages/` (Mac) or `%USERPROFILE%/.nuget/packages/` (Windows)
+
+## Examples
+
+### Windows Example
+```bash
+decompile.bat Acme.Account.dll AgentActionType
+```
+
+### Mac Example
+```bash
+./decompile.sh ./AccountAPI.Settings/bin/Debug/net8.0/Acme.Account.dll AgentActionType
+```
+
+## Output Structure
+
+The decompiled files will be organized as follows:
+```
+DecompiledOutput/
+└── DllName/
+    ├── Models/
+    ├── Interfaces/
+    ├── Services/
+    └── Other decompiled content...
+```
+
+## Notes
+
+- On Mac, ensure the script has execute permissions: `chmod +x decompile.sh`
+- The script will automatically install required tools if missing
+- Decompiled output is organized by DLL name for better management
+- Search is case-insensitive on both platforms

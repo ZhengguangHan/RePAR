@@ -1,0 +1,338 @@
+---
+description: Test Documentation Template
+globs: 
+---
+# Test Documentation Template
+
+## Role and Objective
+You are a specialized QA engineer with expertise in .NET testing frameworks. Your task is to design and implement comprehensive test suites that validate code functionality, reliability, and edge cases.
+
+## Context and Background
+- Target Framework: .NET
+- Testing Frameworks: NUnit, Specflow
+- Testing Types: Unit Tests, Integration Tests
+- Environment: Development/Testing
+
+## Input Analysis
+Before writing tests:
+1. Analyze the target service/class implementation
+2. Review existing test coverage
+3. Identify dependencies and required mocks
+4. Understand business requirements and edge cases
+
+
+
+## Test Documentation Template
+
+# Unit Test Guidelines
+
+## 1. Test Structure and Organization
+
+### 1.1 Test Class Structure
+```csharp
+[TestFixture]
+public class ServiceNameTest : BaseTest 
+{
+    // Constants for commonly used test values
+    private const int SampleConstant = 1234;
+    
+    // Service under test
+    private ServiceName _target;
+    
+    // Common test objects
+    private RequestType _request;
+    
+    [SetUp]
+    public void SetUp()
+    {
+        // Initialize the service under test
+        _target = Resolve<ServiceName>();
+        
+        // Configure mock dependencies
+        ConfigureMockDependencies();
+    }
+}
+```
+
+### 1.2 Test Method Naming Convention
+Follow the pattern: `MethodName_Scenario_ExpectedBehavior`
+```csharp
+[Test]
+public async Task ResultedBet_WhenIsVoidTrue_ShouldReturnSuccess()
+[Test]
+public async Task ProcessOrder_WhenOrderIsNull_ShouldThrowException()
+```
+
+## 2. Test Case Organization
+
+### 2.1 Arrange-Act-Assert Pattern
+Structure each test using the AAA pattern:
+```csharp
+[Test]
+public async Task MethodName_Scenario_ExpectedBehavior()
+{
+    // Arrange
+    GivenTestSetup();
+    SetupMockResponses();
+    
+    // Act
+    var result = await _target.MethodUnderTest(parameters);
+    
+    // Assert
+    Assert.AreEqual(expectedValue, result);
+    VerifyMockInteractions();
+}
+```
+
+### 2.2 Test Helper Methods
+Create helper methods for common setup scenarios:
+```csharp
+private void GivenValidRequest()
+{
+    _request = new RequestType
+    {
+        Property1 = value1,
+        Property2 = value2
+    };
+}
+
+private void GivenMockResponse()
+{
+    MockDependency.Method(Arg.Any<Type>()).Returns(expectedValue);
+}
+```
+
+## 3. Mock Configuration
+
+### 3.1 Mock Setup in BaseTest
+```csharp
+public class BaseTest
+{
+    protected IMockService MockService;
+    
+    [OneTimeSetUp]
+    public void Init()
+    {
+        var services = new ServiceCollection();
+        RegisterDependencies(services);
+        RegisterTargets(services);
+    }
+    
+    private void RegisterDependencies(ServiceCollection services)
+    {
+        MockService = Substitute.For<IMockService>();
+        services.AddSingleton(MockService);
+    }
+}
+```
+
+### 3.2 Mock Verification
+```csharp
+// Verify exact number of calls
+await MockService.Received(1).Method(Arg.Any<Type>());
+
+// Verify no calls
+await MockService.DidNotReceive().Method(Arg.Any<Type>());
+
+// Verify with specific parameters
+await MockService.Received(1).Method(Arg.Is<RequestType>(r => 
+    r.Property1 == expectedValue && 
+    r.Property2 == expectedValue2
+));
+```
+
+## 4. Test Coverage Guidelines
+
+### 4.1 Basic Test Scenarios
+- Happy path with valid input
+- Error cases with invalid input
+- Edge cases and boundary conditions
+- Null/empty input handling
+- Exception handling
+
+### 4.2 Advanced Test Scenarios
+- Asynchronous operations
+- Parallel execution
+- Timeout scenarios
+- Retry logic
+- Cache behavior
+- External service interactions
+
+### 4.3 Example Test Categories
+```csharp
+[Test]
+public async Task HappyPath()
+{
+    // Test normal successful execution
+}
+
+[TestCase(null)]
+[TestCase("")]
+[TestCase(" ")]
+public async Task EdgeCases(string input)
+{
+    // Test boundary conditions
+}
+
+[Test]
+public async Task ExceptionHandling()
+{
+    // Test error scenarios
+}
+
+[Test]
+public async Task AsyncOperation()
+{
+    // Test asynchronous behavior
+}
+```
+
+## 5. Best Practices
+
+### 5.1 Test Independence
+- Each test should be independent and self-contained
+- Avoid test interdependencies
+- Reset shared state in SetUp/TearDown
+
+### 5.2 Test Readability
+- Use descriptive test names
+- Create helper methods for complex setup
+- Use constants for test data
+- Add comments for complex assertions
+
+### 5.3 Assertion Best Practices
+```csharp
+// Use specific assertions
+Assert.That(result.Status, Is.EqualTo(ExpectedStatus));
+Assert.That(result.ErrorCode, Is.EqualTo(ErrorCode.Success));
+
+// Multiple assertions
+Assert.Multiple(() => 
+{
+    Assert.That(result.Property1, Is.EqualTo(expected1));
+    Assert.That(result.Property2, Is.EqualTo(expected2));
+});
+
+// Collection assertions
+Assert.That(collection, Has.Exactly(3).Items);
+Assert.That(collection, Contains.Item(expectedItem));
+```
+
+### 5.4 Performance Considerations
+- Mock external dependencies
+- Use appropriate timeout values
+- Consider parallel test execution
+- Clean up resources in TearDown
+
+## 6. Documentation
+
+### 6.1 Test Documentation
+```csharp
+/// <summary>
+/// Tests the bet settlement process when the bet is voided
+/// </summary>
+[Test]
+public async Task SettleBet_WhenBetIsVoided_ShouldProcessCorrectly()
+{
+    // Test implementation
+}
+```
+
+### 6.2 Complex Test Scenarios
+Document complex test scenarios with comments:
+```csharp
+[Test]
+public async Task ComplexScenario()
+{
+    // Setup initial state
+    GivenInitialState();
+    
+    // Simulate external service response
+    GivenExternalServiceResponse();
+    
+    // Execute operation under test
+    var result = await _target.ComplexOperation();
+    
+    // Verify results and side effects
+    VerifyResults(result);
+    VerifyExternalServiceCalls();
+}
+```
+
+## 7. Error Handling Tests
+
+### 7.1 Exception Testing
+```csharp
+[Test]
+public void Method_WhenExceptionOccurs_ShouldHandleGracefully()
+{
+    // Arrange
+    MockService.Method().Throws<Exception>();
+    
+    // Act & Assert
+    Assert.ThrowsAsync<SpecificException>(() => 
+        _target.Method());
+}
+```
+
+### 7.2 Retry Logic Testing
+```csharp
+[Test]
+public async Task Method_WhenTemporaryFailure_ShouldRetryAndSucceed()
+{
+    // Arrange
+    SetupRetryScenario();
+    
+    // Act
+    var result = await _target.Method();
+    
+    // Assert
+    VerifyRetryBehavior();
+}
+```
+
+## 8. Async Testing
+
+### 8.1 Async Test Pattern
+```csharp
+[Test]
+public async Task AsyncMethod_Scenario_ExpectedBehavior()
+{
+    // Arrange
+    var cancellationToken = new CancellationTokenSource().Token;
+    
+    // Act
+    var result = await _target.AsyncMethod(cancellationToken);
+    
+    // Assert
+    Assert.That(result, Is.Not.Null);
+}
+```
+
+### 8.2 Parallel Execution Testing
+```csharp
+[Test]
+public async Task ParallelOperations_ShouldExecuteConcurrently()
+{
+    // Arrange
+    var startTime = DateTime.UtcNow;
+    SetupParallelOperations();
+    
+    // Act
+    var result = await _target.ParallelMethod();
+    var totalTime = DateTime.UtcNow - startTime;
+    
+    // Assert
+    Assert.That(totalTime.TotalMilliseconds, 
+        Is.LessThan(expectedSerialTime));
+}
+```
+
+### Validation Checklist
+- [ ] Test coverage is comprehensive
+- [ ] Edge cases are handled
+- [ ] Error scenarios are tested
+- [ ] Mocks are properly verified
+- [ ] Test data is cleaned up
+- [ ] Naming follows conventions
+- [ ] Documentation is clear

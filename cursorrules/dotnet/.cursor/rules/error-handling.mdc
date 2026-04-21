@@ -1,0 +1,40 @@
+---
+description: Error Handling and Validation Rules
+globs: 
+---
+# Error Handling and Validation Rules
+
+## Exception Handling
+- Use exceptions for exceptional cases, not for control flow
+- Implement global exception handling middleware
+- Create custom exception types for business logic errors
+- Log exceptions with appropriate severity levels
+- Include stack traces only in development environment
+
+## Validation
+- Use Data Annotations for model validation
+- Implement FluentValidation for complex validation rules
+- Validate entities before saving to database
+- Return validation errors in consistent format
+- Implement custom validation attributes when needed
+
+## Logging
+- Use structured logging with appropriate log levels
+- Include correlation IDs in log entries
+- Log sensitive data appropriately (follow GDPR guidelines)
+- Implement proper log rotation and retention policies
+- Use appropriate logging scopes
+
+## Error Responses
+- Return consistent error response structure
+- Include appropriate error codes and messages
+- Provide developer-friendly error details in development
+- Sanitize error messages for production
+- Include correlation IDs in error responses
+
+## Best Practices
+- Implement retry policies for transient failures
+- Use circuit breakers for external service calls
+- Implement proper null checking
+- Use guard clauses for method parameters
+- Implement proper error boundaries 

@@ -1,0 +1,47 @@
+---
+description: Testing Rules
+globs: 
+---
+# Testing Rules
+
+## Unit Testing
+- Use NUnit for unit testing
+- Follow AAA (Arrange-Act-Assert) pattern
+- Use NSubstitute for mocking
+- Test both positive and negative scenarios
+- Keep tests focused and atomic
+
+## Integration Testing
+- Test API endpoints end-to-end
+- Use TestServer for API testing
+- Test database interactions
+- Implement proper test data setup
+- Use appropriate test isolation
+
+## Test Organization
+- Use meaningful test names
+- Group tests logically
+- Use appropriate test categories
+- Implement proper test fixtures
+- Use shared test context appropriately
+
+## Test Coverage
+- Aim for high code coverage
+- Focus on business-critical paths
+- Test edge cases
+- Test error handling
+- Test async operations properly
+
+## Test Data
+- Use appropriate test data builders
+- Implement proper test data cleanup
+- Use meaningful test data
+- Avoid hard-coded test data
+- Use appropriate test databases
+
+## Best Practices
+- Run tests as part of CI/CD
+- Keep tests maintainable
+- Write deterministic tests
+- Implement proper test logging
+- Regular test maintenance 
