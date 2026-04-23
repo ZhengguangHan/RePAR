@@ -1,6 +1,6 @@
 # RePAR — AI-Assisted Development Toolkit
 
-A structured framework and installer for AI-assisted development with Cursor IDE and Claude Code. RePAR provides reusable agent definitions, skills, slash commands, orchestration rules, and technology-specific rule templates.
+A structured framework and installer for AI-assisted development with Cursor IDE and Claude Code. RePAR provides reusable agent definitions, skills, slash commands, and technology-specific rule templates.
 
 RePAR stands for **Research → Plan → Action → Review** — a disciplined workflow that prevents vibe coding and keeps AI-assisted development on track.
 
@@ -8,60 +8,43 @@ This repository is a toolkit and template source, not a compilable application. 
 
 ## Overview
 
-The repository is organized around four installable building blocks:
+The repository is organized around three installable building blocks:
 
-- `agents/` for role-based agent definitions such as planner, architect, TDD, QA, and documentation
+- `agents/` for role-based agent definitions: `planner`, `tdd`, `code-reviewer`
 - `skills/` for reusable workflows and reference packs that extend agent capabilities
 - `commands/` for slash commands that standardize repeatable development workflows
-- `rules/AGENTS.md` for agent orchestration guidance that can be copied into target projects
 
-It also includes technology-specific Cursor rule sets under `cursorrules/` and example guidance files.
+It also includes technology-specific Cursor rule sets under `cursorrules/` for Cursor installs.
 
 ## Repository Structure
 
 ```text
 RePAR/
-├── skills/                           # Reusable skills, workflows, and packaged outputs
+├── skills/                           # Reusable skills and workflows
 │   ├── action/                       # Execute saved implementation plans
-│   ├── agent-browser/                # Browser automation workflow
-│   ├── dotnet-coding-standards/      # .NET/C# standards and examples
-│   ├── frontend-design/              # Frontend design guidance
 │   ├── plan/                         # Saved implementation plan workflow
 │   ├── research/                     # Read-only feature/codebase research
-│   ├── skill-creator/                # Skill authoring guidance
-│   ├── spec-driven-development/      # ATDD/BDD workflow and templates
+│   ├── spec-driven-development/      # Spec-first workflow with Gherkin + TDD
 │   └── test-driven-development/      # Test-driven development workflow
 ├── agents/                           # Installable agent definitions
-│   ├── architect.md
 │   ├── code-reviewer.md
-│   ├── doc-updater.md
-│   ├── e2e-runner.md
 │   ├── planner.md
-│   ├── product-manager.md
-│   ├── qa-engineer.md
-│   ├── refactor.md
 │   └── tdd.md
 ├── commands/                         # Claude/Cursor slash commands
 │   ├── action.md
-│   ├── add-documentation.md
 │   ├── code-review.md
-│   ├── debug-issue.md
-│   ├── init.md
-│   ├── optimize-performance.md
+│   ├── coverage-check.md
 │   ├── plan.md
-│   ├── refactor-code.md
+│   ├── project-context.md
 │   ├── repar.md
 │   ├── research.md
 │   └── run-all-tests-and-fix.md
-├── cursorrules/                       # Technology-specific rule packs
+├── cursorrules/                      # Technology-specific rule packs (Cursor only)
 │   ├── decompile/
 │   ├── dotnet/.cursor/rules/
 │   ├── frontend/.cursorrules
 │   ├── generate-cursorrule-guideline.md
 │   └── rules-for-ai.md
-├── rules/
-│   └── AGENTS.md                     # Installable agent orchestration guide
-├── AGENTS-example.md                 # Example project-specific orchestration file
 ├── BestPracticeToWriteCursorRuleOrMarkDown.md
 ├── CLAUDE.md                         # Repository maintenance guidance
 ├── git-commit-guideline.md
@@ -79,16 +62,8 @@ The `agents/` directory contains Markdown-based agent definitions with role-spec
 | Agent | Purpose |
 | ----- | ------- |
 | `planner` | Create actionable implementation plans before coding |
-| `architect` | Evaluate architecture, trade-offs, and system design |
 | `tdd` | Enforce test-first development for features and bug fixes |
 | `code-reviewer` | Review changes for correctness, risk, and maintainability |
-| `qa-engineer` | Design test strategy and improve test coverage |
-| `e2e-runner` | Drive end-to-end and browser-based validation |
-| `refactor` | Clean up dead code, duplicates, and structural issues |
-| `doc-updater` | Refresh documentation and codemaps after changes |
-| `product-manager` | Clarify requirements, user stories, and business intent |
-
-The installable orchestration rules for these agents live in `rules/AGENTS.md`.
 
 ### Skills
 
@@ -96,14 +71,10 @@ All folders in `skills/` are skill packages with a `SKILL.md` entry point plus s
 
 | Skill | Purpose |
 | ----- | ------- |
-| `action` | Execute a saved implementation plan in controlled batches |
-| `agent-browser` | Browser testing and automation workflows |
-| `dotnet-coding-standards` | .NET/C# conventions, patterns, and examples |
-| `frontend-design` | High-quality frontend UI design guidance |
-| `plan` | Create saved implementation plans in `docs/plans/` |
 | `research` | Read-only feature and codebase discovery workflow |
-| `skill-creator` | Guidance for creating new reusable skills |
-| `spec-driven-development` | Specification-first ATDD/BDD workflow |
+| `plan` | Create saved implementation plans in `docs/plans/` |
+| `action` | Execute a saved implementation plan in controlled batches |
+| `spec-driven-development` | Outside-in workflow: research → plan/spec → Gherkin + TDD → review |
 | `test-driven-development` | Test-driven development workflow and references |
 
 ### Commands
@@ -112,32 +83,23 @@ The `commands/` directory contains reusable slash-command definitions for common
 
 | Command | Purpose |
 | ------- | ------- |
-| `/init` | Discover project context and working conventions |
+| `/project-context` | Generate the target project's `CLAUDE.md` |
 | `/research` | Investigate a feature area before implementation |
 | `/plan` | Create a saved implementation plan |
 | `/action` | Execute a saved plan step by step |
-| `/repar` | Run a structured research-to-verification workflow |
+| `/repar` | Run the full Research → Plan → Action → Review workflow |
 | `/code-review` | Perform a structured review |
-| `/add-documentation` | Generate or improve documentation |
-| `/debug-issue` | Investigate and troubleshoot issues systematically |
-| `/optimize-performance` | Review and improve performance |
-| `/refactor-code` | Guide a refactoring workflow |
+| `/coverage-check` | Check test coverage |
 | `/run-all-tests-and-fix` | Run available tests and work through failures |
 
 ### Cursor Rules
 
-The `cursorrules/` directory contains technology-specific rule packs and related references:
+The `cursorrules/` directory contains technology-specific rule packs and related references (used only when installing to Cursor):
 
 - `cursorrules/dotnet/.cursor/rules/` contains `.mdc` rules for API design, code style, code review, documentation, error handling, naming conventions, performance, security, testing, and commit guidance.
 - `cursorrules/frontend/.cursorrules` provides frontend-focused development guidance.
 - `cursorrules/decompile/` includes decompile helper scripts and reference material.
 - `cursorrules/generate-cursorrule-guideline.md` documents how to write new Cursor rules effectively.
-
-### Workflow References
-
-- `rules/AGENTS.md` is the installable agent orchestration guide.
-- `AGENTS-example.md` is a realistic example of how an orchestration file can look in an actual project.
-- `BestPracticeToWriteCursorRuleOrMarkDown.md` captures writing guidance for rules and Markdown assets.
 
 ## Installation
 
@@ -156,7 +118,9 @@ The installer verifies the repository contents, then prompts you for:
 2. Installation scope: `Project` or `Global`
 3. Components to install: all, one component, or an interactive pick-and-choose flow
 
-Important: the current installer overwrites existing same-name target directories and files for the components it installs. Its uninstall flow also removes the full target `skills`, `agents`, `commands`, and installed `AGENTS.md` locations for the selected environment and scope, so review the target carefully before using it in an existing setup.
+After install, run `/project-context` in the target project to generate its `CLAUDE.md`.
+
+Important: the installer overwrites existing same-name target directories and files for the components it installs. Its uninstall flow also removes the full target `skills/`, `agents/`, and `commands/` locations for the selected environment and scope, so review the target carefully before using it in an existing setup.
 
 ### Install Examples
 
@@ -187,7 +151,6 @@ Important: the current installer overwrites existing same-name target directorie
 | Skills | `skills/` | `~/.cursor/skills/` | `skills/` | `~/.claude/skills/` |
 | Agents | `agents/` | `~/.cursor/agents/` | `agents/` | `~/.claude/agents/` |
 | Commands | `.cursor/commands/` | `~/.cursor/commands/` | `.claude/commands/` | `~/.claude/commands/` |
-| AGENTS.md | `.cursor/rules/AGENTS.md` | `~/.cursor/rules/AGENTS.md` | `.claude/rules/AGENTS.md` | `~/.claude/rules/AGENTS.md` |
 
 ## Manual Installation
 
@@ -202,7 +165,6 @@ Typical manual targets:
 - Copy `skills/<skill-name>/` into `skills/`, `~/.cursor/skills/`, or `~/.claude/skills/`
 - Copy `agents/*.md` into `agents/`, `~/.cursor/agents/`, or `~/.claude/agents/`
 - Copy `commands/*.md` into `.cursor/commands/` or `.claude/commands/`
-- Copy `rules/AGENTS.md` into `.cursor/rules/AGENTS.md`, `~/.cursor/rules/AGENTS.md`, `.claude/rules/AGENTS.md`, or `~/.claude/rules/AGENTS.md`
 - Copy any needed rule files from `cursorrules/` into your own project rule structure
 
 ## Contributing

@@ -1,7 +1,7 @@
 #!/bin/bash
 # ============================================================================
 # RePAR Toolkit Installer
-# Installs skills, agents, commands, and AGENTS.md into your project or global config.
+# Installs skills, agents, and commands into your project or global config.
 # ============================================================================
 
 set -euo pipefail
@@ -81,7 +81,7 @@ copy_file() {
 
 verify_source() {
     local missing=0
-    for item in agents skills commands rules/AGENTS.md; do
+    for item in agents skills commands; do
         if [[ ! -e "$SCRIPT_DIR/$item" ]]; then
             print_error "Missing source: $SCRIPT_DIR/$item"
             missing=1
@@ -173,32 +173,28 @@ select_components() {
     echo ""
     echo -e "${BOLD}Select components to install:${NC}"
     echo ""
-    echo "  1) All         — Skills + Agents + Commands + rules/AGENTS.md"
+    echo "  1) All         — Skills + Agents + Commands"
     echo "  2) Skills      — Reusable skill packages (skills/)"
     echo "  3) Agents      — Agent role definitions (agents/)"
     echo "  4) Commands    — Custom slash commands (commands/)"
-    echo "  5) AGENTS.md   — Agent orchestration guide"
-    echo "  6) Pick & choose (interactive)"
+    echo "  5) Pick & choose (interactive)"
     echo ""
-    read -rp "Choose (1-6): " component_choice
+    read -rp "Choose (1-5): " component_choice
 
     INSTALL_SKILLS=false
     INSTALL_AGENTS=false
     INSTALL_COMMANDS=false
-    INSTALL_AGENTSMD=false
 
     case "$component_choice" in
         1)
             INSTALL_SKILLS=true
             INSTALL_AGENTS=true
             INSTALL_COMMANDS=true
-            INSTALL_AGENTSMD=true
             ;;
         2) INSTALL_SKILLS=true ;;
         3) INSTALL_AGENTS=true ;;
         4) INSTALL_COMMANDS=true ;;
-        5) INSTALL_AGENTSMD=true ;;
-        6)
+        5)
             echo ""
             read -rp "  Install skills? (y/n): " yn
             [[ "$yn" =~ ^[Yy] ]] && INSTALL_SKILLS=true
@@ -206,8 +202,6 @@ select_components() {
             [[ "$yn" =~ ^[Yy] ]] && INSTALL_AGENTS=true
             read -rp "  Install commands? (y/n): " yn
             [[ "$yn" =~ ^[Yy] ]] && INSTALL_COMMANDS=true
-            read -rp "  Install AGENTS.md? (y/n): " yn
-            [[ "$yn" =~ ^[Yy] ]] && INSTALL_AGENTSMD=true
             ;;
         *)
             print_error "Invalid choice. Aborting."
@@ -320,32 +314,6 @@ install_commands() {
     print_success "Installed $count commands to $commands_dst"
 }
 
-install_agents_md() {
-    echo ""
-    print_step "Installing AGENTS.md..."
-
-    local agentsmd_dir
-    local agentsmd_dst
-    if [[ "$TARGET_ENV" == "cursor" ]]; then
-        if [[ "$INSTALL_SCOPE" == "global" ]]; then
-            agentsmd_dir="$HOME/.cursor/rules"
-        else
-            agentsmd_dir="$(pwd)/.cursor/rules"
-        fi
-    else
-        # Claude
-        if [[ "$INSTALL_SCOPE" == "global" ]]; then
-            agentsmd_dir="$HOME/.claude/rules"
-        else
-            agentsmd_dir="$(pwd)/.claude/rules"
-        fi
-    fi
-
-    mkdir -p "$agentsmd_dir"
-    agentsmd_dst="$agentsmd_dir/AGENTS.md"
-    copy_file "$SCRIPT_DIR/rules/AGENTS.md" "$agentsmd_dst" "AGENTS.md"
-}
-
 # ============================================================================
 # Summary
 # ============================================================================
@@ -363,7 +331,6 @@ print_summary() {
     $INSTALL_SKILLS   && echo -e "    ${GREEN}+${NC} Skills       ($(ls -1 "$SCRIPT_DIR/skills" | wc -l | tr -d ' ') packages)"
     $INSTALL_AGENTS   && echo -e "    ${GREEN}+${NC} Agents       ($(ls -1 "$SCRIPT_DIR/agents"/*.md | wc -l | tr -d ' ') agents)"
     $INSTALL_COMMANDS && echo -e "    ${GREEN}+${NC} Commands     ($(ls -1 "$SCRIPT_DIR/commands"/*.md | wc -l | tr -d ' ') commands)"
-    $INSTALL_AGENTSMD && echo -e "    ${GREEN}+${NC} AGENTS.md    (orchestration guide)"
     echo ""
 
     if [[ "$TARGET_ENV" == "cursor" ]]; then
@@ -371,12 +338,12 @@ print_summary() {
         echo "    1. Open your project in Cursor"
         echo "    2. Agents and skills are auto-detected"
         echo "    3. Commands available via / in chat"
-        echo "    4. See AGENTS.md for orchestration workflows"
+        echo "    4. Run /project-context to generate your project's CLAUDE.md"
     else
         echo -e "  ${YELLOW}Next steps:${NC}"
         echo "    1. Agents are available in your Claude environment"
         echo "    2. Skills provide methodology guidance"
-        echo "    3. See AGENTS.md for orchestration workflows"
+        echo "    3. Run /project-context to generate your project's CLAUDE.md"
     fi
     echo ""
 }
@@ -400,17 +367,14 @@ uninstall() {
         [[ -d "$base/skills" ]] && rm -rf "$base/skills" && print_success "Removed global skills"
         [[ -d "$base/agents" ]] && rm -rf "$base/agents" && print_success "Removed global agents"
         [[ -d "$base/commands" ]] && rm -rf "$base/commands" && print_success "Removed global commands"
-        [[ -f "$base/rules/AGENTS.md" ]] && rm -f "$base/rules/AGENTS.md" && print_success "Removed global rules/AGENTS.md"
     else
         local project_dir="$(pwd)"
         [[ -d "$project_dir/skills" ]] && rm -rf "$project_dir/skills" && print_success "Removed skills/"
         [[ -d "$project_dir/agents" ]] && rm -rf "$project_dir/agents" && print_success "Removed agents/"
 
         if [[ "$TARGET_ENV" == "cursor" ]]; then
-            [[ -f "$project_dir/.cursor/rules/AGENTS.md" ]] && rm -f "$project_dir/.cursor/rules/AGENTS.md" && print_success "Removed .cursor/rules/AGENTS.md"
             [[ -d "$project_dir/.cursor/commands" ]] && rm -rf "$project_dir/.cursor/commands" && print_success "Removed .cursor/commands/"
         else
-            [[ -f "$project_dir/.claude/rules/AGENTS.md" ]] && rm -f "$project_dir/.claude/rules/AGENTS.md" && print_success "Removed .claude/rules/AGENTS.md"
             [[ -d "$project_dir/.claude/commands" ]] && rm -rf "$project_dir/.claude/commands" && print_success "Removed .claude/commands/"
         fi
     fi
@@ -453,7 +417,6 @@ main() {
     $INSTALL_SKILLS   && install_skills
     $INSTALL_AGENTS   && install_agents
     $INSTALL_COMMANDS && install_commands
-    $INSTALL_AGENTSMD && install_agents_md
 
     print_summary
 }

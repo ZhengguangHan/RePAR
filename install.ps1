@@ -1,6 +1,6 @@
 # ============================================================================
 # RePAR Toolkit Installer (PowerShell)
-# Installs skills, agents, commands, and AGENTS.md into your project or global config.
+# Installs skills, agents, and commands into your project or global config.
 # ============================================================================
 #Requires -Version 5.1
 
@@ -63,7 +63,7 @@ function Copy-File {
 
 function Confirm-Source {
     $missing = $false
-    foreach ($item in @('agents', 'skills', 'commands', 'rules\AGENTS.md')) {
+    foreach ($item in @('agents', 'skills', 'commands')) {
         $full = Join-Path $SCRIPT_DIR $item
         if (-not (Test-Path $full)) {
             Write-Err "Missing source: $full"
@@ -153,20 +153,18 @@ function Select-Components {
     Write-Host ""
     Write-Host "Select components to install:" -ForegroundColor White
     Write-Host ""
-    Write-Host "  1) All         - Skills + Agents + Commands + rules/AGENTS.md"
+    Write-Host "  1) All         - Skills + Agents + Commands"
     Write-Host "  2) Skills      - Reusable skill packages (skills/)"
     Write-Host "  3) Agents      - Agent role definitions (agents/)"
     Write-Host "  4) Commands    - Custom slash commands (commands/)"
-    Write-Host "  5) AGENTS.md   - Agent orchestration guide"
-    Write-Host "  6) Pick & choose (interactive)"
+    Write-Host "  5) Pick & choose (interactive)"
     Write-Host ""
-    $choice = Read-Host "Choose (1-6)"
+    $choice = Read-Host "Choose (1-5)"
 
     $result = @{
         Skills   = $false
         Agents   = $false
         Commands = $false
-        AgentsMd = $false
     }
 
     switch ($choice) {
@@ -174,18 +172,15 @@ function Select-Components {
             $result.Skills   = $true
             $result.Agents   = $true
             $result.Commands = $true
-            $result.AgentsMd = $true
         }
         '2' { $result.Skills   = $true }
         '3' { $result.Agents   = $true }
         '4' { $result.Commands = $true }
-        '5' { $result.AgentsMd = $true }
-        '6' {
+        '5' {
             Write-Host ""
             $result.Skills   = (Read-Host "  Install skills? (y/n)")   -match '^[Yy]'
             $result.Agents   = (Read-Host "  Install agents? (y/n)")   -match '^[Yy]'
             $result.Commands = (Read-Host "  Install commands? (y/n)") -match '^[Yy]'
-            $result.AgentsMd = (Read-Host "  Install AGENTS.md? (y/n)") -match '^[Yy]'
         }
         default {
             Write-Err "Invalid choice. Aborting."
@@ -273,26 +268,6 @@ function Install-Commands {
     Write-Success "Installed $count commands to $cmdDst"
 }
 
-function Install-AgentsMd {
-    param([string]$Env, [string]$Scope)
-
-    Write-Host ""
-    Write-Step "Installing AGENTS.md..."
-
-    if ($Scope -eq 'global') {
-        $sub = if ($Env -eq 'cursor') { '.cursor\rules' } else { '.claude\rules' }
-        $rulesDir = Join-Path $HOME $sub
-    } else {
-        $sub = if ($Env -eq 'cursor') { '.cursor\rules' } else { '.claude\rules' }
-        $rulesDir = Join-Path (Get-Location) $sub
-    }
-
-    if (-not (Test-Path $rulesDir)) { New-Item -ItemType Directory -Force $rulesDir | Out-Null }
-
-    $agentsMdDst = Join-Path $rulesDir 'AGENTS.md'
-    Copy-File (Join-Path $SCRIPT_DIR 'rules\AGENTS.md') $agentsMdDst 'AGENTS.md'
-}
-
 # ============================================================================
 # Summary
 # ============================================================================
@@ -326,9 +301,6 @@ function Write-Summary {
         $cnt = (Get-ChildItem -File (Join-Path $SCRIPT_DIR 'commands') -Filter '*.md').Count
         Write-Host "    + Commands     ($cnt commands)" -ForegroundColor Green
     }
-    if ($Components.AgentsMd) {
-        Write-Host "    + AGENTS.md    (orchestration guide)" -ForegroundColor Green
-    }
 
     Write-Host ""
 
@@ -337,12 +309,12 @@ function Write-Summary {
         Write-Host "    1. Open your project in Cursor"
         Write-Host "    2. Agents and skills are auto-detected"
         Write-Host "    3. Commands available via / in chat"
-        Write-Host "    4. See AGENTS.md for orchestration workflows"
+        Write-Host "    4. Run /project-context to generate your project's CLAUDE.md"
     } else {
         Write-Host "  Next steps:" -ForegroundColor Yellow
         Write-Host "    1. Agents are available in your Claude environment"
         Write-Host "    2. Skills provide methodology guidance"
-        Write-Host "    3. See AGENTS.md for orchestration workflows"
+        Write-Host "    3. Run /project-context to generate your project's CLAUDE.md"
     }
 
     Write-Host ""
@@ -368,11 +340,6 @@ function Invoke-Uninstall {
                 Write-Success "Removed global $sub"
             }
         }
-        $agentsMd = Join-Path $base 'rules\AGENTS.md'
-        if (Test-Path $agentsMd) {
-            Remove-Item -Force $agentsMd
-            Write-Success "Removed global rules\AGENTS.md"
-        }
     } else {
         $projectDir = (Get-Location).Path
         foreach ($sub in @('skills', 'agents')) {
@@ -381,13 +348,6 @@ function Invoke-Uninstall {
                 Remove-Item -Recurse -Force $path
                 Write-Success "Removed $sub\"
             }
-        }
-
-        $rulesSubDir = if ($Env -eq 'cursor') { '.cursor\rules' } else { '.claude\rules' }
-        $agentsMd    = Join-Path $projectDir "$rulesSubDir\AGENTS.md"
-        if (Test-Path $agentsMd) {
-            Remove-Item -Force $agentsMd
-            Write-Success "Removed $rulesSubDir\AGENTS.md"
         }
 
         $cmdSubDir = if ($Env -eq 'cursor') { '.cursor\commands' } else { '.claude\commands' }
@@ -434,6 +394,5 @@ if ($confirm -notmatch '^[Yy]') {
 if ($components.Skills)   { Install-Skills   -Env $targetEnv -Scope $scope -TargetBase $targetBase }
 if ($components.Agents)   { Install-Agents   -Env $targetEnv -Scope $scope -TargetBase $targetBase }
 if ($components.Commands) { Install-Commands -Env $targetEnv -Scope $scope -TargetBase $targetBase }
-if ($components.AgentsMd) { Install-AgentsMd -Env $targetEnv -Scope $scope }
 
 Write-Summary -Env $targetEnv -Scope $scope -Components $components

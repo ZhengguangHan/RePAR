@@ -1,9 +1,9 @@
 ---
-name: planner
+
+## name: planner
 description: Expert planning specialist for complex features and refactoring. Use PROACTIVELY when users request feature implementation, architectural changes, or complex refactoring. Automatically activated for planning tasks.
 tools: ["Read", "Write", "Edit", "Bash", "Grep", "Glob"]
 model: opus
----
 
 # Planner
 

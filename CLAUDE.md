@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What This Repository Is
 
-RePAR (Research → Plan → Action → Review) is a toolkit and installer for AI-assisted development with Cursor IDE and Claude Code. It contains agent definitions, reusable skills, slash commands, cursor rules, and markdown templates. It is **not a compilable project** — there are no build, test, or lint commands.
+RePAR (Research → Plan → Action → Review) is a toolkit and installer for AI-assisted development with Cursor IDE and Claude Code. It contains agent definitions, reusable skills, slash commands, and cursor rules. It is **not a compilable project** — there are no build, test, or lint commands.
 
 ## Installation
 
@@ -22,34 +22,40 @@ The installer places components into:
 | Skills | `skills/` | `~/.cursor/skills/` | `skills/` | `~/.claude/skills/` |
 | Agents | `agents/` | `~/.cursor/agents/` | `agents/` | `~/.claude/agents/` |
 | Commands | `.cursor/commands/` | `~/.cursor/commands/` | `.claude/commands/` | `~/.claude/commands/` |
-| AGENTS.md | `.cursor/rules/AGENTS.md` | `~/.cursor/rules/AGENTS.md` | `.claude/rules/AGENTS.md` | `~/.claude/rules/AGENTS.md` |
+
+After install, run `/project-context` in the target project to generate its `CLAUDE.md`.
 
 ## Repository Architecture
 
 ### `agents/`
-Agent role definitions (Markdown with YAML frontmatter). Each agent targets a specific role (planner, architect, tdd, code-reviewer, qa-engineer, e2e-runner, refactor, doc-updater, product-manager). The `rules/AGENTS.md` defines the orchestration logic — which agents to invoke and in what order for different workflows (new feature, bug fix, refactoring, pre-release).
+Agent role definitions (Markdown with YAML frontmatter). Three roles:
+- `planner` — Implementation planning for complex features
+- `tdd` — Test-driven development (write tests first)
+- `code-reviewer` — Review after writing or modifying code
 
 ### `skills/`
-Skill packages that extend agent capabilities. Each skill is a folder with a `SKILL.md` entry point plus supporting reference docs. Key skills:
-- `spec-driven-development/` — ATDD/BDD workflow with Gherkin templates
-- `test-driven-development/` — TDD walking skeleton methodology
-- `dotnet-coding-standards/` — .NET/C# patterns and examples
-- `agent-browser/` — Browser automation for E2E testing
+Skill packages that extend agent capabilities. Each skill is a folder with a `SKILL.md` entry point plus supporting reference docs:
+- `research/` — Read-only codebase audit and unknown identification
+- `plan/` — Implementation planning workflow
+- `action/` — Plan execution step by step
+- `spec-driven-development/` — Outside-in workflow: research → plan/spec → Gherkin + TDD → review
+- `test-driven-development/` — TDD Red-Green-Refactor methodology
 
 ### `commands/`
-Slash command definitions (Markdown). Each file defines a Claude/Cursor command. Notable commands:
-- `init.md` — Project context discovery workflow
-- `plan.md` — Creates implementation plans saved to `docs/plans/YYYY-MM-DD-{kebab-case-summary}.md`
-- `repar.md` — Full spec-driven workflow: Research → Design → Implement → Verify
+Slash command definitions (Markdown). Each file defines a Claude/Cursor command:
+- `project-context.md` — Generate the target project's CLAUDE.md
+- `research.md` — Codebase research and discovery
+- `plan.md` — Creates implementation plans at `docs/plans/YYYY-MM-DD-{kebab-case-summary}.md`
 - `action.md` — Executes a saved plan step by step
+- `repar.md` — Full spec-driven workflow: Research → Plan → Action → Review
+- `code-review.md` — Review pending changes
+- `coverage-check.md` — Test coverage check
+- `run-all-tests-and-fix.md` — Run tests and fix failures
 
 ### `cursorrules/`
-Technology-specific Cursor rule files:
-- `dotnet/.cursor/rules/` — 11 `.mdc` rule files for .NET/C# (API design, testing, security, performance, etc.)
+Technology-specific Cursor rule files (used only for Cursor installs):
+- `dotnet/.cursor/rules/` — `.mdc` rule files for .NET/C#
 - `frontend/.cursorrules` — TypeScript/Vue.js best practices
-
-### `rules/AGENTS.md`
-The installable agent orchestration guide. This is what gets copied into target projects. `AGENTS-example.md` is a real-world reference for a .NET/Vue.js project.
 
 ## Key Conventions
 
@@ -71,5 +77,4 @@ Follow `BestPracticeToWriteCursorRuleOrMarkDown.md` when authoring new rules or 
 When adding a new agent, skill, or command:
 1. Follow the existing file structure and frontmatter conventions of siblings in the same directory
 2. Update `README.md` if adding a new top-level component
-3. Update `install.sh` if the new component needs installer support
-4. Use `skill-creator` skill or `cursorrules/generate-cursorrule-guideline.md` for guidance on format
+3. Update both `install.sh` and `install.ps1` if the new component needs installer support
